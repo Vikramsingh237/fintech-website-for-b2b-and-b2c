@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridgefund loan app prototype</title>
+<meta name="claude:search" content="A demo lending app for personal and business borrowers. Pick a purpose, amount and term, see estimated repayments, try a sample application and simulate a repayment. Clean teal and marigold design.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f3;--card:#fff;--ink:#0d2b2e;--soft:#4d6a6c;--line:#cbdcd8;--teal:#0b6e69;--on:#fff;--sun:#ffc247;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1f21;--card:#132c2f;--ink:#e8f4f1;--soft:#9dbab8;--line:#2b4b4d;--teal:#4cc4b8;--on:#06201f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1f21;--card:#132c2f;--ink:#e8f4f1;--soft:#9dbab8;--line:#2b4b4d;--teal:#4cc4b8;--on:#06201f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:24px 16px}
+h1,h2,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:16px 0 8px}
+p{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;accent-color:var(--teal)}
+button{font:600 1rem Figtree,system-ui,sans-serif;padding:11px 18px;border-radius:8px;border:1px solid var(--teal);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],.go{background:var(--teal);color:var(--on)}
+.go{width:100%;margin-top:18px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.quote{border-top:8px solid var(--sun)}
+.big{font-size:2.6rem;font-weight:700}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:16px 0 0}
+dd{margin:0;text-align:right;font-weight:600}
+[hidden]{display:none}
+</style></head><body><main>
+<strong>Bridgefund</strong>
+<h1>Borrow for what keeps you going</h1>
+<p>For businesses and individuals. This is a demo: rates are examples and no money moves.</p>
+<button id="p" aria-pressed="true">Personal</button> <button id="b" aria-pressed="false">Business</button> <button id="g2" aria-pressed="false">Government supplier (B2G)</button>
+<div class="grid">
+<form class="box" id="f">
+<label for="why">What is the loan for?</label><select id="why"></select>
+<label for="cur">Currency</label><select id="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>NGN</option></select>
+<label for="amt">Amount: <span id="av"></span></label><input id="amt" type="range">
+<label for="m">Repay over: <span id="mv"></span></label><input id="m" type="range" min="3" max="60" step="3" value="12">
+<label for="inc" id="il"></label><input id="inc" type="number" min="1" required>
+<button class="go">Check my estimate</button>
+</form>
+<section class="box quote" aria-live="polite">
+<div>Estimated monthly payment</div><div class="big" id="pay"></div>
+<dl><dt>Example yearly rate</dt><dd id="r"></dd><dt>Total interest</dt><dd id="int"></dd><dt>Total to repay</dt><dd id="tot"></dd></dl>
+<div id="res" hidden><h2 id="rh"></h2><p id="rt"></p></div>
+</section>
+<section class="box"><h2>Repay an instalment</h2><p>Demo checkout. No money moves and no card or bank details are asked for.</p>
+<label for="way">Payment method</label><select id="way"><option>Card</option><option>Bank transfer</option><option>UPI (India)</option><option>Mobile money</option></select>
+<button type="button" class="go" id="payb"></button><p id="rcpt" role="status"></p></section></div>
+<section class="box" style="margin-top:16px"><h2>Credit health check</h2><p>A rough guide out of 100. It is not your CIBIL score, and lenders do not use it. Get your real score from TransUnion CIBIL.</p>
+<label for="c1">Payments made on time (%)</label><input id="c1" type="number" min="0" max="100" value="95">
+<label for="c2">Credit card limit used (%)</label><input id="c2" type="number" min="0" max="100" value="30">
+<label for="c3">Years of credit history</label><input id="c3" type="number" min="0" max="50" value="3">
+<label for="c4">Loan or card applications in the last 6 months</label><input id="c4" type="number" min="0" max="20" value="1">
+<p class="big" id="cs" role="status"></p></section>
+<section class="box" style="margin-top:16px"><h2>Investment planner</h2><p>An illustration in rupees, not investment advice. Returns are not guaranteed and you can lose money.</p>
+<label for="s1">Monthly investment (₹)</label><input id="s1" type="number" min="0" value="2000">
+<label for="s2">Years</label><input id="s2" type="number" min="1" max="40" value="5">
+<label for="s3">Assumed yearly return (%)</label><input id="s3" type="number" min="0" max="15" value="8">
+<p class="big" id="sv" role="status"></p><p id="sp"></p></section>
+<section class="box" style="margin-top:16px"><h2>Special support and NGO help</h2><p>Choose your group to see where to ask. Eligibility rules apply. Bridgefund has no partnership with these schemes or any NGO yet.</p>
+<label for="g">I am</label><select id="g"></select><p id="gi" role="status"></p></section>
+<section class="box" style="margin-top:16px"><h2>Scan and pay</h2><p>Demo only. The camera is not used, no money moves and you never need a UPI PIN here.</p>
+<button type="button" id="scan">Simulate scanning a QR code</button><p id="who" role="status"></p>
+<label for="qa">Amount (₹)</label><input id="qa" type="number" min="1" value="100">
+<button type="button" class="go" id="qp" disabled>Simulate payment</button><p id="qr" role="status"></p></section>
+<section class="box" style="margin-top:16px"><h2>Helping each other</h2><p>Share skills, advice, time or small amounts of help. This demo keeps posts only until you reload, and nobody else sees them. Do not enter phone numbers or ID details.</p>
+<label for="ht">I want to</label><select id="ht"><option>Ask for help</option><option>Offer help</option></select>
+<label for="hm">What with?</label><input id="hm" maxlength="120" placeholder="Example: filling in a loan form">
+<label for="ha">Small help amount, ₹10 to ₹5,000 (optional, demo only)</label><input id="ha" type="number" min="10" max="5000">
+<label for="hk">The amount is a</label><select id="hk"><option>Gift (no repayment)</option><option>Loan (to be repaid)</option></select>
+<p>Loan posts are a demo. Real loans between members need an RBI-registered peer-to-peer platform.</p>
+<button type="button" class="go" id="hb">Add post</button><p id="he" role="alert"></p><ul id="hl" aria-live="polite"><li>Offer help: basic bookkeeping for small shops (sample)</li></ul></section>
+<section class="box" style="margin-top:16px"><h2>Voice helper</h2><p>Ask in English about loans, CIBIL, payments, investment or help. It gives fixed answers. Your browser may send audio to its speech service. Do not say OTPs or ID numbers.</p>
+<button type="button" id="mic">Speak</button><label for="vq">Or type your question</label><input id="vq">
+<button type="button" class="go" id="va">Ask</button><p id="vr" role="status"></p></section>
+<section class="box" style="margin-top:16px"><h2>Customer support</h2>
+<details><summary>Do you give real loans?</summary><p>No. This is a demo.</p></details>
+<details><summary>Will you ask for my OTP or UPI PIN?</summary><p>No. Never share them with anyone.</p></details>
+<p>Demo tickets stay only on this screen until you reload. Nobody receives them.</p>
+<label for="tc">Topic</label><select id="tc"><option>Loan</option><option>Payment</option><option>Complaint</option><option>Other</option></select>
+<label for="tm">Your problem</label><input id="tm" maxlength="200">
+<button type="button" class="go" id="tb">Create demo ticket</button><ul id="tl" aria-live="polite"></ul></section>
+<section class="box" style="margin-top:16px"><h2>Verification (demo)</h2><p>Practice the OTP step. No SMS is sent and no identity is checked. Do not enter a real OTP, Aadhaar or PAN.</p>
+<button type="button" id="os">Get demo code</button><p id="oc" role="status"></p>
+<label for="oi">Enter the demo code</label><input id="oi" inputmode="numeric" maxlength="6">
+<button type="button" class="go" id="ov">Verify</button><p id="om" role="status"></p></section>
+<section class="box" style="margin-top:16px"><h2>Shop (demo)</h2><p>Sample products and prices. Nothing is sold or delivered and no money moves.</p>
+<div id="shop"></div><p id="cart" role="status"></p>
+<label for="sm">Payment choice</label><select id="sm"><option>Pay now</option><option>3 monthly instalments (illustration)</option></select>
+<button type="button" class="go" id="co">Simulate order</button> <button type="button" id="cc">Empty cart</button><p id="om2" role="status"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const T={p:{rate:12,max:20000,inc:"Monthly income",why:["Emergency or living costs","Education","Medical","Home repair","Skills and personal growth"]},
+b:{rate:10,max:250000,inc:"Monthly business revenue",why:["Cash flow to stay open","Stock or inventory","Equipment","Hiring","Expansion","B2B invoice finance","B2B purchase order finance"]},
+g2:{rate:10,max:250000,inc:"Monthly business revenue",why:["Government purchase order","Unpaid government invoice","Tender or contract working capital"]}};
+const X={USD:1,EUR:1,GBP:1,INR:80,NGN:1500};
+let k="p";
+const money=v=>new Intl.NumberFormat("en",{style:"currency",currency:$("cur").value,maximumFractionDigits:0}).format(v);
+function calc(){
+ const a=+$("amt").value,n=+$("m").value,i=T[k].rate/1200,pay=a*i/(1-Math.pow(1+i,-n));
+ $("av").textContent=money(a);$("mv").textContent=n+" months";$("pay").textContent=money(pay);
+ $("r").textContent=T[k].rate+"%";$("int").textContent=money(pay*n-a);$("tot").textContent=money(pay*n);$("res").hidden=true;$("payb").textContent="Simulate paying "+money(pay);$("rcpt").textContent="";return pay}
+function setup(){
+ const t=T[k],x=X[$("cur").value];
+ $("why").replaceChildren(...t.why.map(w=>new Option(w)));
+ Object.assign($("amt"),{min:500*x,max:t.max*x,step:500*x});$("amt").value=5000*x;
+ $("il").textContent=t.inc;
+ for(const id of["p","b","g2"])$(id).setAttribute("aria-pressed",id===k);
+ calc()}
+$("p").onclick=()=>{k="p";setup()};$("b").onclick=()=>{k="b";setup()};$("g2").onclick=()=>{k="g2";setup()};
+$("cur").onchange=setup;$("amt").oninput=$("m").oninput=$("inc").oninput=calc;
+$("f").onsubmit=e=>{e.preventDefault();const ok=calc()<=+$("inc").value*.3;
+ $("rh").textContent=ok?"Looks affordable":"This may stretch you";
+ $("rt").textContent=ok?"The payment is within 30% of your monthly figure. A real lender would now verify identity and credit history.":"The payment is over 30% of your monthly figure. Try a smaller amount or a longer term. A longer term costs more interest.";
+ $("res").hidden=false};
+$("payb").onclick=()=>{$("rcpt").textContent="Simulated payment of "+money(calc())+" by "+$("way").value+" succeeded. Reference DEMO-"+Date.now().toString().slice(-6)+"."};
+setup();
+function health(){const v=(id,max)=>Math.min(max,Math.max(0,+$(id).value||0));
+const s=Math.round(v("c1",100)*.4+(100-v("c2",100))*.3+v("c3",7)/7*20+(5-v("c4",5))*2);
+$("cs").textContent=s+"/100 "+(s>=75?"Strong":s>=50?"Fair":"Needs work")}
+for(const id of["c1","c2","c3","c4"])$(id).oninput=health;health();
+function grow(){const v=(id,max)=>Math.min(max,Math.max(0,+$(id).value||0));
+const a=v("s1",1e7),n=Math.round(v("s2",40)*12),i=v("s3",15)/1200,f=i?a*(Math.pow(1+i,n)-1)/i:a*n,r=x=>"₹"+Math.round(x).toLocaleString("en-IN");
+$("sv").textContent=r(f);$("sp").textContent="You put in "+r(a*n)+". Estimated gain "+r(f-a*n)+". If you have costly debt, compare paying it off first."}
+for(const id of["s1","s2","s3"])$(id).oninput=grow;grow();
+const G={"A farmer":"Check the Kisan Credit Card at a bank. NGO help: farmer producer organisations.",
+"Army or ex-service":"Ask your Zila Sainik Board about welfare support. NGO help: ex-servicemen welfare groups.",
+"A local or street vendor":"Check PM SVANidhi through your municipal body. NGO help: vendor associations.",
+"A retailer or shop owner":"Check PM MUDRA loans at a bank. NGO help: small trader associations.",
+"A forest dweller":"Check TRIFED and Van Dhan programmes. NGO help: tribal livelihood groups.",
+"An environmentalist or green business":"Ask lenders about green loans. NGO help: environment and livelihood groups.",
+"Below the poverty line (BPL)":"Ask about self-help groups under DAY-NRLM in villages or DAY-NULM in towns. NGO help: self-help group promoters.",
+"A person with a disability":"Check NDFDC loan schemes. NGO help: disability rights and livelihood organisations."};
+$("g").replaceChildren(...Object.keys(G).map(n=>new Option(n)));
+($("g").onchange=()=>{$("gi").textContent=G[$("g").value]})();
+$("scan").onclick=()=>{$("who").textContent="Sample merchant: Demo Kirana Store (not a real account)";$("qp").disabled=false;$("qr").textContent=""};
+$("qp").onclick=()=>{const a=+$("qa").value;$("qr").textContent=a>0?"Simulated payment of ₹"+a.toLocaleString("en-IN")+" to Demo Kirana Store. No money moved.":"Enter an amount above zero."};
+$("hb").onclick=()=>{const t=$("hm").value.trim();if(!t)return;const m=$("ha").value;if(!$("ha").validity.valid){$("he").textContent="Enter a whole amount from 10 to 5000, or leave it empty.";return}$("he").textContent="";const li=document.createElement("li");li.textContent=$("ht").value+": "+t+(m?" ("+$("hk").value+": ₹"+m+")":"");$("hl").prepend(li);$("hm").value=$("ha").value=""};
+function answer(q){const s=q.toLowerCase();const a=/cibil|score/.test(s)?"The credit health check is only a rough guide. Get your CIBIL score from TransUnion CIBIL.":/invest|saving/.test(s)?"Use the investment planner. Returns are not guaranteed.":/pay|scan|upi/.test(s)?"Payments here are only a demo. Never share your UPI PIN.":/loan|borrow|interest/.test(s)?"Choose a loan type, amount and period at the top to see an example payment. No real loan is given.":/help|gift|farmer|disab/.test(s)?"See the special support and Helping each other sections.":"I can answer about loans, CIBIL, payments, investment or help.";$("vr").textContent=a;if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(a))}}
+$("va").onclick=()=>answer($("vq").value);
+$("mic").onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition,no=()=>{$("vr").textContent="Voice input is not available here. Please type your question."};if(!R)return no();const r=new R();r.lang="en-IN";r.onresult=e=>{$("vq").value=e.results[0][0].transcript;answer($("vq").value)};r.onerror=no;try{r.start();$("vr").textContent="Listening..."}catch(e){no()}};
+let tn=0;$("tb").onclick=()=>{const t=$("tm").value.trim();if(!t)return;const li=document.createElement("li");li.textContent="Ticket T-"+(++tn)+" ("+$("tc").value+"): "+t+" (demo, not sent)";$("tl").prepend(li);$("tm").value=""};
+let code="";$("os").onclick=()=>{code=String(Math.floor(100000+Math.random()*900000));$("oc").textContent="Your demo code is "+code;$("om").textContent=""};
+$("ov").onclick=()=>{const ok=code&&$("oi").value.trim()===code;$("om").textContent=ok?"Demo code matched. This does not verify who you are.":"Code did not match. Get a demo code and try again.";if(ok){code="";$("oc").textContent=$("oi").value=""}};
+const C=[];const rs=x=>"₹"+x.toLocaleString("en-IN"),sum=()=>C.reduce((a,c)=>a+c[1],0);
+function show(){$("cart").textContent=C.length?"Cart: "+C.length+" item(s), "+rs(sum()):"Your cart is empty.";$("om2").textContent=""}
+for(const p of[["Seed kit",450],["Vendor cart umbrella",1200],["Billing notebook set",250],["Solar lamp",900]]){const b=document.createElement("button");b.type="button";b.textContent="Add "+p[0]+" "+rs(p[1]);b.style.margin="0 8px 8px 0";b.onclick=()=>{C.push(p);show()};$("shop").append(b)}
+$("cc").onclick=()=>{C.length=0;show()};
+$("co").onclick=()=>{if(!C.length){$("om2").textContent="Add an item first.";return}const t=sum(),m=$("sm").selectedIndex?"about "+rs(Math.ceil(t/3))+" a month for 3 months":rs(t)+" now";C.length=0;show();$("om2").textContent="Demo order placed: "+m+". No money moved."};
+show();
+</script></body></html>
